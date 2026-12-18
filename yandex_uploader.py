@@ -219,6 +219,21 @@ class YandexDiskClient:
         response.raise_for_status()
         print(f'Public access revoked for {file_path!r}.')
 
+    def is_public(self, file_path: str) -> bool:
+        """Check whether a file or folder is currently published on Yandex Disk."""
+        params: dict[str, str] = {'path': file_path}
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.get(
+                f'{self.base_url}/resources',
+                headers=self.headers,
+                params=params,
+            )
+
+        response.raise_for_status()
+        data: dict[str, object] = response.json()
+        return data.get('public_url') is not None
+
 
 def main() -> None:
     """Run the Excel report generation and Yandex Disk upload pipeline."""
