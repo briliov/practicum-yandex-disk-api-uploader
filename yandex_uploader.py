@@ -205,6 +205,20 @@ class YandexDiskClient:
         response.raise_for_status()
         print(f'Resource moved from {from_path!r} to {to_path!r}.')
 
+    def unpublish_file(self, file_path: str) -> None:
+        """Revoke public access for a file or folder on Yandex Disk."""
+        params: dict[str, str] = {'path': file_path}
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.put(
+                f'{self.base_url}/resources/unpublish',
+                headers=self.headers,
+                params=params,
+            )
+
+        response.raise_for_status()
+        print(f'Public access revoked for {file_path!r}.')
+
 
 def main() -> None:
     """Run the Excel report generation and Yandex Disk upload pipeline."""
