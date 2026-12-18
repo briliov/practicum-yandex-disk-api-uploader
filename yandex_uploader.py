@@ -168,6 +168,23 @@ class YandexDiskClient:
         print(f'File {file_path!r} downloaded successfully.')
         return response.content
 
+    def delete_file(self, file_path: str, permanently: bool = False) -> None:
+        """Delete a file or folder from Yandex Disk (to trash or permanently)."""
+        params: dict[str, str] = {
+            'path': file_path,
+            'permanently': str(permanently).lower(),
+        }
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.delete(
+                f'{self.base_url}/resources',
+                headers=self.headers,
+                params=params,
+            )
+
+        response.raise_for_status()
+        print(f'Resource {file_path!r} deleted successfully.')
+
 
 def main() -> None:
     """Run the Excel report generation and Yandex Disk upload pipeline."""
