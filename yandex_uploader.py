@@ -185,6 +185,26 @@ class YandexDiskClient:
         response.raise_for_status()
         print(f'Resource {file_path!r} deleted successfully.')
 
+    def move_file(
+        self, from_path: str, to_path: str, overwrite: bool = False
+    ) -> None:
+        """Move or rename a file or folder on Yandex Disk."""
+        params: dict[str, str] = {
+            'from': from_path,
+            'path': to_path,
+            'overwrite': str(overwrite).lower(),
+        }
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.post(
+                f'{self.base_url}/resources/move',
+                headers=self.headers,
+                params=params,
+            )
+
+        response.raise_for_status()
+        print(f'Resource moved from {from_path!r} to {to_path!r}.')
+
 
 def main() -> None:
     """Run the Excel report generation and Yandex Disk upload pipeline."""
