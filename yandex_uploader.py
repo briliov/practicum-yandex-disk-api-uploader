@@ -142,6 +142,32 @@ class YandexDiskClient:
         # 6. Publish uploaded file and return public URL
         return self.publish_file(file_path)
 
+    def get_download_url(self, file_path: str) -> str:
+        """Fetch a temporary pre-signed URL for downloading a file from Yandex Disk."""
+        params: dict[str, str] = {'path': file_path}
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.get(
+                f'{self.base_url}/resources/download',
+                headers=self.headers,
+                params=params,
+            )
+
+        response.raise_for_status()
+        data: dict[str, object] = response.json()
+        return str(data['href'])
+
+    def download_file(self, file_path: str) -> bytes:
+        """Download a file from Yandex Disk and return its binary content."""
+        download_url: str = self.get_download_url(file_path)
+
+        with httpx.Client(follow_redirects=True) as client:
+            response: httpx.Response = client.get(download_url)
+
+        response.raise_for_status()
+        print(f'File {file_path!r} downloaded successfully.')
+        return response.content
+
 
 def main() -> None:
     """Run the Excel report generation and Yandex Disk upload pipeline."""
