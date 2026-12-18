@@ -141,3 +141,36 @@ class YandexDiskClient:
 
         # 6. Publish uploaded file and return public URL
         return self.publish_file(file_path)
+
+
+def main() -> None:
+    """Run the Excel report generation and Yandex Disk upload pipeline."""
+    load_dotenv()
+    token: str | None = os.getenv('YANDEX_DISK_TOKEN')
+    if not token:
+        raise ValueError('YANDEX_DISK_TOKEN was not found in .env file')
+
+    print('=' * 50)
+    print('UPLOADING EXCEL REPORT TO YANDEX DISK')
+    print('=' * 50)
+
+    client = YandexDiskClient(token)
+
+    folder: str = 'disk:/my_reports'
+    filename: str = 'test_report'
+
+    print(f'\nCreating and uploading {filename}.xlsx to {folder!r}...')
+
+    try:
+        public_url: str = client.create_and_upload_excel(folder, filename)
+        print('\n' + '=' * 50)
+        print('SUCCESS! File uploaded.')
+        print('=' * 50)
+        print(f'Public URL: {public_url}')
+        print('\nYou can open this link in your browser.')
+    except httpx.HTTPError as exc:
+        print(f'\nHTTP Error: {exc}')
+
+
+if __name__ == '__main__':
+    main()
