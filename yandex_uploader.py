@@ -236,30 +236,54 @@ class YandexDiskClient:
 
 
 def main() -> None:
-    """Run the Excel report generation and Yandex Disk upload pipeline."""
+    """Run full lifecycle demo for Yandex Disk file management."""
     load_dotenv()
     token: str | None = os.getenv('YANDEX_DISK_TOKEN')
     if not token:
         raise ValueError('YANDEX_DISK_TOKEN was not found in .env file')
 
-    print('=' * 50)
-    print('UPLOADING EXCEL REPORT TO YANDEX DISK')
-    print('=' * 50)
+    print('=' * 60)
+    print('YANDEX DISK FILE MANAGEMENT')
+    print('=' * 60)
 
     client = YandexDiskClient(token)
 
     folder: str = 'disk:/my_reports'
-    filename: str = 'test_report'
-
-    print(f'\nCreating and uploading {filename}.xlsx to {folder!r}...')
+    archive_folder: str = 'disk:/archive'
+    filename: str = 'report_2026'
+    remote_file: str = f'{folder}/{filename}.xlsx'
+    archived_file: str = f'{archive_folder}/{filename}.xlsx'
 
     try:
+        print('\n1. Creating and uploading report...')
         public_url: str = client.create_and_upload_excel(folder, filename)
-        print('\n' + '=' * 50)
-        print('SUCCESS! File uploaded.')
-        print('=' * 50)
-        print(f'Public URL: {public_url}')
-        print('\nYou can open this link in your browser.')
+        print(f'   Public URL: {public_url}')
+
+        print('\n2. Downloading report...')
+        content: bytes = client.download_file(remote_file)
+        with open('downloaded_report.xlsx', 'wb') as file_obj:
+            file_obj.write(content)
+        print(f'   Downloaded {len(content)} bytes')
+
+        print('\n3. Moving report to archive...')
+        if not client.check_folder_exists(archive_folder):
+            client._create_folder(archive_folder)
+
+        client.move_file(remote_file, archived_file)
+
+        print('\n4. Checking public access status in new location...')
+        is_pub: bool = client.is_public(archived_file)
+        print(f'   Public access: {"active" if is_pub else "inactive"}')
+
+        print('\n5. Revoking public access...')
+        client.unpublish_file(archived_file)
+
+        print('\n6. Deleting report from cloud...')
+        client.delete_file(archived_file)
+
+        print('\n' + '=' * 60)
+        print('ALL OPERATIONS COMPLETED SUCCESSFULLY')
+        print('=' * 60)
     except httpx.HTTPError as exc:
         print(f'\nHTTP Error: {exc}')
 
