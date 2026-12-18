@@ -1,0 +1,59 @@
+import os
+import io
+import httpx
+import xlsxwriter
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+TOKEN = os.getenv('YANDEX_DISK_TOKEN')
+
+if not TOKEN:
+    raise ValueError('YANDEX_DISK_TOKEN was not found in .env file')
+
+
+class YandexDiskClient:
+    """Simple HTTP client for interacting with Yandex Disk REST API."""
+
+    def __init__(self, token: str) -> None:
+        self.token: str = token
+        self.base_url = 'https://cloud-api.yandex.net/v1/disk'
+        self.headers: dict[str, str] = {'Authorization': f'OAuth {token}'}
+
+    def _create_folder(self, folder_path: str) -> None:
+        """Create a folder on Yandex Disk if it does not already exist."""
+        params: dict[str, str] = {'path': folder_path}
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.put(
+                f'{self.base_url}/resources',
+                headers=self.headers,
+                params=params,
+            )
+
+        if response.status_code == 409:
+            print(f'Folder {folder_path!r} already exists.')
+            return
+
+        response.raise_for_status()
+        print(f'Folder {folder_path!r} created successfully.')
+
+    def check_folder_exists(self, folder_path: str) -> bool:
+        """Check whether a folder exists on Yandex Disk."""
+        params: dict[str, str] = {'path': folder_path}
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.get(
+                f'{self.base_url}/resources',
+                headers=self.headers,
+                params=params,
+            )
+
+        if response.status_code == 200:
+            return True
+        if response.status_code == 404:
+            return False
+
+        response.raise_for_status()
+        return False
