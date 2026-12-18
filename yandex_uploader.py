@@ -1,9 +1,9 @@
-import os
 import io
+import os
+
+from dotenv import load_dotenv
 import httpx
 import xlsxwriter
-from dotenv import load_dotenv
-
 
 load_dotenv()
 
@@ -109,3 +109,35 @@ class YandexDiskClient:
 
         data: dict[str, object] = response.json()
         return str(data.get('public_url', ''))
+
+    def create_and_upload_excel(self, folder_path: str, filename: str) -> str:
+        """Create an Excel workbook in memory, upload it to Yandex Disk, and return its public URL."""
+        # 1. Check if target folder exists and create it if missing
+        if not self.check_folder_exists(folder_path):
+            print(f'Folder {folder_path!r} not found, creating...')
+            self._create_folder(folder_path)
+
+        # 2. Build full remote file path
+        file_path: str = f'{folder_path}/{filename}.xlsx'
+
+        # 3. Generate Excel workbook in memory buffer
+        output = io.BytesIO()
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        worksheet = workbook.add_worksheet('Test Sheet')
+
+        worksheet.write('A1', 'Hello, Yandex Disk!')
+        worksheet.write('A2', 'This is our first uploaded report')
+        worksheet.write('B1', 'Date')
+        worksheet.write('B2', '2026')
+
+        workbook.close()
+        output.seek(0)
+
+        # 4. Request pre-signed upload URL
+        upload_url: str = self.get_upload_url(file_path)
+
+        # 5. Upload binary content from buffer
+        self.upload_file(upload_url, output.getvalue())
+
+        # 6. Publish uploaded file and return public URL
+        return self.publish_file(file_path)
