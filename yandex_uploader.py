@@ -87,3 +87,25 @@ class YandexDiskClient:
 
         response.raise_for_status()
         print('File uploaded successfully.')
+
+    def publish_file(self, file_path: str) -> str:
+        """Publish a file on Yandex Disk and return its public URL."""
+        params: dict[str, str] = {'path': file_path}
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.put(
+                f'{self.base_url}/resources/publish',
+                headers=self.headers,
+                params=params,
+            )
+            response.raise_for_status()
+
+            response = client.get(
+                f'{self.base_url}/resources',
+                headers=self.headers,
+                params=params,
+            )
+            response.raise_for_status()
+
+        data: dict[str, object] = response.json()
+        return str(data.get('public_url', ''))
