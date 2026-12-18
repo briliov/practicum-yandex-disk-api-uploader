@@ -57,3 +57,33 @@ class YandexDiskClient:
 
         response.raise_for_status()
         return False
+
+    def get_upload_url(self, file_path: str, overwrite: bool = True) -> str:
+        """Fetch a temporary pre-signed URL for uploading a file to Yandex Disk."""
+        params: dict[str, str] = {
+            'path': file_path,
+            'overwrite': str(overwrite).lower(),
+        }
+
+        with httpx.Client() as client:
+            response: httpx.Response = client.get(
+                f'{self.base_url}/resources/upload',
+                headers=self.headers,
+                params=params,
+            )
+
+        response.raise_for_status()
+        data: dict[str, object] = response.json()
+        return str(data['href'])
+
+    def upload_file(self, upload_url: str, file_content: bytes) -> None:
+        """Upload binary file content to Yandex Disk using a pre-signed URL."""
+        with httpx.Client() as client:
+            response: httpx.Response = client.put(
+                upload_url,
+                content=file_content,
+                headers={'Content-Type': 'application/octet-stream'},
+            )
+
+        response.raise_for_status()
+        print('File uploaded successfully.')
