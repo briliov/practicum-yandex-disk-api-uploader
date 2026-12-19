@@ -85,33 +85,23 @@ def create_excel_report(df: pd.DataFrame) -> bytes:
         }
     )
 
-    headers: list[str] = ['Product', 'Category', 'Price', 'Quantity', 'Total']
-    for col_num, header in enumerate(headers):
-        worksheet.write(0, col_num, header, header_format)
+    col_formats = {
+        'Product': text_format,
+        'Category': text_format,
+        'Price': money_format,
+        'Quantity': number_format,
+        'Total': money_format,
+    }
 
-    for row_num, (_, row_data) in enumerate(df.iterrows(), start=1):
-        if row_data['Product'] == 'TOTAL:':
-            worksheet.write(row_num, 0, row_data['Product'], total_format)
-            worksheet.write(row_num, 1, '', total_format)
-            worksheet.write(
-                row_num,
-                2,
-                '' if pd.isna(row_data['Price']) else row_data['Price'],
-                total_format,
-            )
-            worksheet.write(
-                row_num,
-                3,
-                '' if pd.isna(row_data['Quantity']) else row_data['Quantity'],
-                total_format,
-            )
-            worksheet.write(row_num, 4, row_data['Total'], total_format)
-        else:
-            worksheet.write(row_num, 0, row_data['Product'], text_format)
-            worksheet.write(row_num, 1, row_data['Category'], text_format)
-            worksheet.write(row_num, 2, row_data['Price'], money_format)
-            worksheet.write(row_num, 3, row_data['Quantity'], number_format)
-            worksheet.write(row_num, 4, row_data['Total'], money_format)
+    for col_num, col_name in enumerate(df.columns):
+        worksheet.write(0, col_num, str(col_name), header_format)
+
+    for row_num, row in enumerate(df.itertuples(index=False), start=1):
+        is_total: bool = row[0] == 'TOTAL:'
+        for col_num, (col_name, value) in enumerate(zip(df.columns, row)):
+            cell_fmt = total_format if is_total else col_formats[str(col_name)]
+            clean_val = '' if pd.isna(value) else value
+            worksheet.write(row_num, col_num, clean_val, cell_fmt)
 
     worksheet.set_column('A:A', 15)
     worksheet.set_column('B:B', 18)
@@ -120,5 +110,4 @@ def create_excel_report(df: pd.DataFrame) -> bytes:
     worksheet.set_column('E:E', 18)
 
     workbook.close()
-    output.seek(0)
     return output.getvalue()
