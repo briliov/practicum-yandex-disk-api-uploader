@@ -11,13 +11,8 @@ Automated ETL pipeline for generating styled Excel reports in memory (`pandas` +
 - `.env.example` — Environment variables template.
 
 ## Tech Stack
-
-- **Python 3.13**
-- **httpx** — Pooled HTTP/1.1 & HTTP/2 client for Yandex Disk REST API integration
-- **python-dotenv** — Environment variable management
-- **pandas & xlsxwriter** — Functional data transformation and in-memory styled `.xlsx` generation (`io.BytesIO`)
-- **mypy & Pylance** — Strict static type checking
-
+<!-- PROJECTS:START -->
+<!-- PROJECTS:END -->
 ## Setup & Installation
 
 1. Create and activate a virtual environment:
