@@ -1,5 +1,8 @@
 # Practicum Yandex Disk API Uploader
 
+<!-- TECH_STACK:START layout="inline" -->
+<!-- TECH_STACK:END -->
+
 Automated ETL pipeline for generating styled Excel reports in memory (`pandas` + `xlsxwriter`) and uploading them to Yandex Disk via REST API (`httpx` + `python-dotenv`).
 
 ## Architecture & Project Structure
