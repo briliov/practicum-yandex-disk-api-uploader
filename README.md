@@ -3,7 +3,9 @@
 <p>
   <a href="https://github.com/briliov?tab=repositories&topic=python"><img src="https://raw.githubusercontent.com/briliov/gh-readme-hub/master/assets/badges/python.svg" alt="PYTHON" vspace="4" hspace="3"></a>
   <a href="https://github.com/briliov?tab=repositories&topic=oauth2"><img src="https://raw.githubusercontent.com/briliov/gh-readme-hub/master/assets/badges/oauth2.svg" alt="OAUTH2" vspace="4" hspace="3"></a>
+  <a href="https://github.com/briliov?tab=repositories&topic=httpx"><img src="https://raw.githubusercontent.com/briliov/gh-readme-hub/master/assets/badges/httpx.svg" alt="HTTPX" vspace="4" hspace="3"></a>
   <a href="https://github.com/briliov?tab=repositories&topic=pandas"><img src="https://raw.githubusercontent.com/briliov/gh-readme-hub/master/assets/badges/pandas.svg" alt="PANDAS" vspace="4" hspace="3"></a>
+  <a href="https://github.com/briliov?tab=repositories&topic=xlsxwriter"><img src="https://raw.githubusercontent.com/briliov/gh-readme-hub/master/assets/badges/xlsxwriter.svg" alt="XLSXWRITER" vspace="4" hspace="3"></a>
 </p>
 <!-- TECH_STACK:END -->
 
