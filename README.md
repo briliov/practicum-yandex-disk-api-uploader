@@ -1,5 +1,4 @@
-# Practicum Yandex Disk API Uploader
-
+# Practicum Yandex Disk API Uploade
 <!-- TECH_STACK:START layout="inline" -->
 <p>
   <a href="https://github.com/briliov?tab=repositories&topic=python"><img src="https://raw.githubusercontent.com/briliov/gh-readme-hub/master/assets/badges/python.svg" alt="PYTHON" vspace="4" hspace="3"></a>
